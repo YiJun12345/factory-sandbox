@@ -1,0 +1,26 @@
+/** A closed trade. Prices are per unit; fees are the total paid for the trade. */
+export interface Trade {
+  side: "long" | "short";
+  entry: number;
+  exit: number;
+  quantity: number;
+  fees?: number;
+}
+
+/** Profit or loss of one trade after fees. */
+export function pnl(trade: Trade): number {
+  const move = trade.side === "long" ? trade.exit - trade.entry : trade.entry - trade.exit;
+  return move * trade.quantity - (trade.fees ?? 0);
+}
+
+/** Share of trades with a positive result, from 0 to 1. Zero when there are no trades. */
+export function winRate(trades: readonly Trade[]): number {
+  if (trades.length === 0) return 0;
+  return trades.filter((t) => pnl(t) > 0).length / trades.length;
+}
+
+/** Average result per trade. Zero when there are no trades. */
+export function expectancy(trades: readonly Trade[]): number {
+  if (trades.length === 0) return 0;
+  return trades.reduce((sum, t) => sum + pnl(t), 0) / trades.length;
+}
