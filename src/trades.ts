@@ -24,3 +24,12 @@ export function expectancy(trades: readonly Trade[]): number {
   if (trades.length === 0) return 0;
   return trades.reduce((sum, t) => sum + pnl(t), 0) / trades.length;
 }
+
+/** Median result of the trades. The mean of the two middle values for an even count, zero when there are no trades. */
+export function medianPnl(trades: readonly Trade[]): number {
+  if (trades.length === 0) return 0;
+  const results = trades.map(pnl).sort((a, b) => a - b);
+  const mid = Math.floor(results.length / 2);
+  if (results.length % 2 === 1) return results[mid]!;
+  return (results[mid - 1]! + results[mid]!) / 2;
+}
